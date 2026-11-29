@@ -1,0 +1,12 @@
+# punteggio: 1-10 (5 = medio). ruolo: DIF, CEN o ATT.
+nome,punteggio,ruolo,ruolo_alternativo,note
+Roberto,6,CEN,,
+Ernest,7,CEN,,
+Paolo,7,CEN,,
+Alberto,6,CEN,,
+Jonas,6,ATT,,
+Daniele,6,CEN,,
+Abdo,7,ATT,,
+Andrea,6,DIF,,
+Marco,6,CEN,,
+Matteo,9,DIF,,

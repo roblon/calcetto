@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Copie di backup del database (restano solo in locale)
+backup/
+
+# Sistema
+.DS_Store
