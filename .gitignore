@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 
+# Ambiente del visualizzatore web
+.venv/
+
 # Copie di backup del database (restano solo in locale)
 backup/
 
