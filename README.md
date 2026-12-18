@@ -28,8 +28,11 @@ L'assistente deve usare il sistema esistente, non ricostruirlo.
 - Aggiornamento: K=24; K=40 per le prime 5 partite di un giocatore; il margine
   dei gol pesa poco.
 - Ogni settimana l'utente fornisce **solo**:
-  1. il risultato della partita precedente, nel formato `gol A - gol B`;
+  1. il risultato della partita precedente, nel formato `gol Bianca - gol Scura`;
   2. i 10 nomi della settimana.
+- Le due squadre si chiamano **Bianca** e **Scura**. Nei comandi, nei file e
+  nelle distinte l'ordine è sempre Bianca–Scura (internamente il database usa
+  ancora i codici `A` = Bianca e `B` = Scura).
 - Un nome nuovo va aggiunto con voto 1–10 e ruolo, poi si rigenerano le squadre.
 - Bilanciamento: si provano tutti i 126 split possibili. Obiettivo: equilibrio
   di forza, ruoli distribuiti, un po' di varietà rispetto alla settimana prima.
@@ -70,17 +73,36 @@ python3 calcetto.py import
 ## Ogni settimana
 
 1. Metti i 10 nomi in `settimane/AAAA-MM-GG.txt`, uno per riga.
+   Se qualcuno chiede di giocare con un altro, crea
+   `settimane/AAAA-MM-GG.vincoli.txt` con una riga per gruppo:
+
+   ```
+   Daniel = Franko = Ernest
+   Daniele = Davide
+   ```
+
+   Chi sta sulla stessa riga finisce nella stessa squadra (anche con `+`).
 2. Registra il risultato della settimana precedente e genera le squadre:
 
    ```
-   python3 calcetto.py week AAAA-MM-GG --result GOL_A-GOL_B
+   python3 calcetto.py week AAAA-MM-GG --result GOL_BIANCA-GOL_SCURA
    ```
 
-   `GOL_A-GOL_B` significa **gol Squadra A – gol Squadra B** (le squadre sono
-   quelle stampate la settimana prima). Esempio: `6-4`, oppure `3-3`.
+   `GOL_BIANCA-GOL_SCURA` significa **gol Squadra Bianca – gol Squadra Scura**
+   (le squadre sono quelle stampate la settimana prima). Esempio: `6-4`, oppure
+   `3-3`. Se il risultato è "28-26 per gli scuri", si scrive `26-28`.
 
 3. In output trovi squadre, media voto, probabilità, ruoli e turni in porta.
    La distinta viene scritta in `formazioni/AAAA-MM-GG.txt`.
+
+Se devi rifare le squadre di una settimana già generata, aggiungi `--replace`:
+
+```
+python3 calcetto.py week AAAA-MM-GG --replace
+```
+
+Attenzione: se quella partita aveva già un risultato, `--replace` la elimina e
+le valutazioni vengono ricalcolate senza di essa.
 
 Se un nome non è in archivio il programma si ferma e te lo dice. Aggiungilo con:
 
@@ -114,25 +136,19 @@ dall'intero storico, quindi non restano stati incoerenti.
   risultato era atteso. I nuovi giocatori si assestano più in fretta (prime 5
   partite). Il margine di gol pesa poco.
 - Con 10 giocatori ci sono 126 modi di fare due squadre da 5: il programma li
-  prova tutti e sceglie quello con equilibrio di forza, ruoli distribuiti e un
-  po' di varietà rispetto alla settimana prima.
+  prova tutti e sceglie la forza più equilibrata; a parità (entro 6 punti Elo)
+  preferisce ruoli distribuiti e un po' di varietà rispetto alla settimana prima.
 - In porta: 10 turni da 9 minuti, ogni giocatore esattamente 2 turni (18 minuti).
   L'ordine è quello della lista stampata: il primo nome parte in porta, poi a
   scalare, e dopo cinque turni si riparte dal primo.
 - Se un nome è in `primo_porta.txt`, quel giocatore viene messo per primo nella
   sua squadra (e quindi parte in porta) quando è presente.
 
-## Punto di partenza (29/11/2026)
+## Stato
 
-- 10 giocatori importati con i voti iniziali.
-- Partita del **2026-12-04** già generata:
-  - A: Roberto, Matteo, Daniele, Marco, Jonas
-  - B: Andrea, Ernest, Paolo, Alberto, Abdo
-- Risultato non ancora registrato.
-- Dopo il 4/12: `week 2026-12-11 --result ...` con il risultato di quella partita.
-
-Questa è una fotografia iniziale: per lo stato aggiornato usare sempre
-`python3 calcetto.py stato`.
+Il punto di partenza è stato il 29/11/2026 con 10 giocatori. Per lo stato
+aggiornato usare sempre `python3 calcetto.py stato`; lo storico completo è nel
+database e in `export/`.
 
 ## Cosa non fare
 

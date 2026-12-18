@@ -2,12 +2,12 @@ CALCETTO DEL VENERDÌ
 Venerdì 4 dicembre 2026 - ore 17:00
 ====================================================
 
-Squadra A - media voto 6.6
+Squadra A - media voto 6.5
   1. Roberto                CEN  6.0
   2. Matteo                 DIF  9.0
   3. Daniele                CEN  6.0
   4. Marco                  CEN  6.0
-  5. Jonas                  ATT  6.0
+  5. Luigi                  CEN  5.5
 
 Squadra B - media voto 6.6
   1. Andrea                 DIF  6.0
@@ -16,20 +16,20 @@ Squadra B - media voto 6.6
   4. Alberto                CEN  6.0
   5. Abdo                   ATT  7.0
 
-Equilibrio: A 50% - B 50% (differenza 0 punti Elo)
-Ruoli: A 1D/3C/1A | B 1D/3C/1A
+Equilibrio: A 49% - B 51% (differenza 10 punti Elo)
+Ruoli: A 1D/4C/0A | B 1D/3C/1A
 
 Porta (10 turni da 9', 2 turni a testa, nell'ordine della lista):
    1.  0'-  9'   A: Roberto              B: Andrea
    2.  9'- 18'   A: Matteo               B: Ernest
    3. 18'- 27'   A: Daniele              B: Paolo
    4. 27'- 36'   A: Marco                B: Alberto
-   5. 36'- 45'   A: Jonas                B: Abdo
+   5. 36'- 45'   A: Luigi                B: Abdo
    6. 45'- 54'   A: Roberto              B: Andrea
    7. 54'- 63'   A: Matteo               B: Ernest
    8. 63'- 72'   A: Daniele              B: Paolo
    9. 72'- 81'   A: Marco                B: Alberto
-  10. 81'- 90'   A: Jonas                B: Abdo
+  10. 81'- 90'   A: Luigi                B: Abdo
 
 
 Risultato: ______ - ______

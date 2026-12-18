@@ -1,0 +1,4 @@
+# Vincoli di questa settimana: chi sta sulla stessa riga gioca nella stessa squadra.
+Daniel = Ernest
+Daniele = Davide
+Paolo = Alberto

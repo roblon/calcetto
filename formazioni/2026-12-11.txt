@@ -1,0 +1,35 @@
+CALCETTO DEL VENERDÌ
+Venerdì 11 dicembre 2026 - ore 17:00
+====================================================
+
+Squadra Bianca - media voto 6.2
+  1. Roberto                CEN  6.3
+  2. Paolo                  CEN  6.7
+  3. Daniele                CEN  6.3
+  4. Davide                 CEN  6.0
+  5. Alberto                CEN  5.7
+
+Squadra Scura - media voto 6.5
+  1. Gabriele               DIF  6.0
+  2. Andrea A               DIF  5.5
+  3. Daniel                 CEN  8.5
+  4. Ernest                 CEN  6.7
+  5. Domingo                CEN  6.0
+
+Equilibrio: Bianca 45% - Scura 55% (differenza 35 punti Elo)
+Ruoli: Bianca 0D/5C/0A | Scura 2D/3C/0A
+
+Porta (10 turni da 9', 2 turni a testa, nell'ordine della lista):
+   1.  0'-  9'   Bianca: Roberto              Scura: Gabriele
+   2.  9'- 18'   Bianca: Paolo                Scura: Andrea A
+   3. 18'- 27'   Bianca: Daniele              Scura: Daniel
+   4. 27'- 36'   Bianca: Davide               Scura: Ernest
+   5. 36'- 45'   Bianca: Alberto              Scura: Domingo
+   6. 45'- 54'   Bianca: Roberto              Scura: Gabriele
+   7. 54'- 63'   Bianca: Paolo                Scura: Andrea A
+   8. 63'- 72'   Bianca: Daniele              Scura: Daniel
+   9. 72'- 81'   Bianca: Davide               Scura: Ernest
+  10. 81'- 90'   Bianca: Alberto              Scura: Domingo
+
+
+Risultato: Bianca 26 - 28 Scura

@@ -51,9 +51,11 @@ K_PROVISIONAL = 40.0
 PROVISIONAL_MATCHES = 5
 
 ROLES = ("DIF", "CEN", "ATT")
+TEAM_NAMES = {"A": "Bianca", "B": "Scura"}  # A/B restano i codici interni
 ROLE_ORDER = {"DIF": 0, "CEN": 1, "ATT": 2, "": 3}
 ROLE_WEIGHT = 8.0      # punti Elo di penalita' per ogni ruolo sbilanciato
 REPEAT_WEIGHT = 2.0    # punti Elo per ogni giocatore confermato nella stessa squadra
+BALANCE_TOLERANCE = 6.0  # punti Elo entro cui ruoli e varieta' fanno da spareggio
 
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 MESI = [
@@ -102,7 +104,7 @@ def parse_score(s: str) -> tuple[int, int]:
     s = s.strip().replace(":", "-").replace("\u2013", "-").replace("\u2014", "-")
     parts = [p for p in re.split(r"[-\s]+", s) if p]
     if len(parts) != 2 or not all(p.isdigit() for p in parts):
-        die(f"Risultato non valido: {s!r}. Usa il formato GOL_A-GOL_B, es. 6-4.")
+        die(f"Risultato non valido: {s!r}. Usa il formato GOL_BIANCA-GOL_SCURA, es. 6-4.")
     return int(parts[0]), int(parts[1])
 
 
@@ -299,6 +301,7 @@ def pick_teams(
     elo: dict[int, float],
     last: tuple[set[int], set[int]] | None,
     seed: str,
+    groups: list[set[int]] | None = None,
 ) -> tuple[set[int], set[int], float, float]:
     roles = {
         r["id"]: (r["role"] or "").upper()
@@ -306,35 +309,49 @@ def pick_teams(
     }
     ids = sorted(ids)
     anchor = ids[0]  # fissa il primo giocatore in A: 126 split invece di 252
-    best = None
+    groups = groups or []
+    candidates = []
 
     for combo in combinations(ids, 5):
         if anchor not in combo:
             continue
         a = set(combo)
+        if any(not (g <= a or g.isdisjoint(a)) for g in groups):
+            continue
         b = set(ids) - a
         avg_a = mean(elo[p] for p in a)
         avg_b = mean(elo[p] for p in b)
 
-        objective = abs(avg_a - avg_b)
+        role_penalty = 0
         for role in ROLES:
             ca = sum(1 for p in a if roles.get(p) == role)
             cb = sum(1 for p in b if roles.get(p) == role)
-            objective += ROLE_WEIGHT * abs(ca - cb)
-        if last:
-            la, lb = last
-            objective += REPEAT_WEIGHT * max(len(a & la), len(a & lb))
+            role_penalty += abs(ca - cb)
+        repeat_penalty = max(len(a & last[0]), len(a & last[1])) if last else 0
+        candidates.append(
+            (abs(avg_a - avg_b), role_penalty, repeat_penalty, a, b, avg_a, avg_b)
+        )
 
+    if not candidates:
+        if groups:
+            die("Nessuna divisione rispetta i vincoli di questa settimana.")
+        die("Impossibile dividere i giocatori in due squadre da 5.")
+
+    # Prima la forza: si guardano solo le divisioni entro BALANCE_TOLERANCE
+    # dal miglior equilibrio possibile, poi ruoli e varieta' fanno da spareggio.
+    best_elo = min(c[0] for c in candidates)
+    best = None
+    for elo_diff, role_penalty, repeat_penalty, a, b, avg_a, avg_b in candidates:
+        if elo_diff > best_elo + BALANCE_TOLERANCE:
+            continue
         jitter = int(
             hashlib.sha1(f"{seed}|{','.join(map(str, sorted(a)))}".encode()).hexdigest()[:10],
             16,
         ) / 1e13
-        score = objective + jitter
+        score = ROLE_WEIGHT * role_penalty + REPEAT_WEIGHT * repeat_penalty + jitter
         if best is None or score < best[0]:
             best = (score, a, b, avg_a, avg_b)
 
-    if best is None:
-        die("Impossibile dividere i giocatori in due squadre da 5.")
     return best[1], best[2], best[3], best[4]
 
 
@@ -381,7 +398,10 @@ def render_match(
         d = datetime.strptime(m["played_on"], "%Y-%m-%d").date()
         print(f"Partita del {m['played_on']} ({GIORNI[d.weekday()]})")
         if m["score_a"] is not None and m["score_b"] is not None:
-            print(f"Risultato: Squadra A {m['score_a']} - {m['score_b']} Squadra B")
+            print(
+                f"Risultato: Squadra Bianca {m['score_a']} - "
+                f"{m['score_b']} Squadra Scura"
+            )
         else:
             print("Risultato: non ancora registrato")
         print()
@@ -393,7 +413,7 @@ def render_match(
         team = sides[side]
         avg = mean(elo[p] for p in team) if team else START_ELO
         avgs[side] = avg
-        print(f"Squadra {side} - media voto {fmt_vote(avg)}")
+        print(f"Squadra {TEAM_NAMES[side]} - media voto {fmt_vote(avg)}")
         ordered = sorted(
             team,
             key=lambda p: (
@@ -412,7 +432,7 @@ def render_match(
 
     exp_a = 1.0 / (1.0 + 10 ** ((avgs["B"] - avgs["A"]) / 400.0))
     print(
-        f"Equilibrio: A {round(exp_a * 100)}% - B {round((1 - exp_a) * 100)}% "
+        f"Equilibrio: Bianca {round(exp_a * 100)}% - Scura {round((1 - exp_a) * 100)}% "
         f"(differenza {abs(avgs['A'] - avgs['B']):.0f} punti Elo)"
     )
 
@@ -427,7 +447,7 @@ def render_match(
     print(
         "Ruoli: "
         + " | ".join(
-            f"{side} " + "/".join(f"{counts[side][r]}{r[0]}" for r in ROLES)
+            f"{TEAM_NAMES[side]} " + "/".join(f"{counts[side][r]}{r[0]}" for r in ROLES)
             for side in ("A", "B")
         )
     )
@@ -441,7 +461,8 @@ def render_match(
             start, end = i * 9, (i + 1) * 9
             print(
                 f"  {i + 1:>2}. {start:>2}'-{end:>3}'   "
-                f"A: {players[rot_a[i]]['name']:<20} B: {players[rot_b[i]]['name']}"
+                f"Bianca: {players[rot_a[i]]['name']:<18} "
+                f"Scura: {players[rot_b[i]]['name']}"
             )
     print()
 
@@ -464,7 +485,7 @@ def write_sheet(conn: sqlite3.Connection, match_id: int) -> str:
         f"{GIORNI[d.weekday()].capitalize()} {d.day} {MESI[d.month - 1]} {d.year} - ore 17:00\n"
         + "=" * 52 + "\n\n"
     )
-    footer = "\nRisultato: ______ - ______\n"
+    footer = "\nRisultato: Bianca ___ - ___ Scura\n"
     with open(path, "w", encoding="utf-8") as f:
         f.write(header + buf.getvalue() + footer)
     return path
@@ -649,12 +670,81 @@ def read_names(path: str) -> list[str]:
     return names
 
 
+def read_constraints(names_path: str, conn: sqlite3.Connection) -> list[set[int]]:
+    """Legge settimane/DATA.vincoli.txt.
+
+    Ogni riga del tipo 'Mario = Luca = Carlo' (oppure 'Mario + Luca + Carlo')
+    significa che quei giocatori devono finire nella stessa squadra. I gruppi
+    che si sovrappongono vengono uniti.
+    """
+    if not names_path.endswith(".txt"):
+        return []
+    path = names_path[:-4] + ".vincoli.txt"
+    if not os.path.exists(path):
+        return []
+
+    parent: dict[int, int] = {}
+
+    def find(x: int) -> int:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(x: int, y: int) -> None:
+        rx, ry = find(x), find(y)
+        if rx != ry:
+            parent[ry] = rx
+
+    nodes: set[int] = set()
+    with open(path, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            parts = [p.strip() for p in re.split(r"[=+]", line) if p.strip()]
+            if len(parts) < 2:
+                die(f"Vincolo non valido in {path}: {line!r} (usa 'Nome = Nome').")
+            resolved = []
+            for name in parts:
+                row = find_player(conn, name)
+                if not row:
+                    die(f"Vincolo: giocatore non trovato {name!r}.")
+                resolved.append(row["id"])
+            for pid in resolved:
+                nodes.add(pid)
+            for x, y in zip(resolved, resolved[1:]):
+                union(x, y)
+
+    grouped: dict[int, set[int]] = {}
+    for pid in nodes:
+        grouped.setdefault(find(pid), set()).add(pid)
+    return [g for g in grouped.values() if len(g) > 1]
+
+
 def cmd_week(args) -> None:
     date = parse_date(args.data)
     conn = connect()
 
-    if conn.execute("SELECT 1 FROM matches WHERE played_on = ?", (date,)).fetchone():
-        die(f"Esiste gia' una partita per il {date}. Usa 'show {date}' per vederla.")
+    existing = conn.execute("SELECT * FROM matches WHERE played_on = ?", (date,)).fetchone()
+    if existing:
+        if not args.replace:
+            die(
+                f"Esiste gia' una partita per il {date}. Usa 'show {date}' "
+                f"oppure aggiungi --replace per rigenerarla."
+            )
+        backup_db()
+        if existing["score_a"] is not None:
+            print(
+                f"Attenzione: elimino la partita del {date} con il risultato "
+                f"{existing['score_a']}-{existing['score_b']}."
+            )
+        else:
+            print(f"Rigenero la partita del {date}.")
+        conn.execute("DELETE FROM matches WHERE id = ?", (existing["id"],))
+        conn.commit()
+        print()
 
     pending = conn.execute(
         "SELECT * FROM matches WHERE score_a IS NULL OR score_b IS NULL "
@@ -664,7 +754,7 @@ def cmd_week(args) -> None:
     if pending and not args.result:
         die(
             f"Manca il risultato della partita del {pending['played_on']}.\n"
-            f"Rilancia aggiungendo --result GOL_A-GOL_B (es. --result 6-4)."
+            f"Rilancia aggiungendo --result GOL_BIANCA-GOL_SCURA (es. --result 6-4)."
         )
     if args.result:
         if not pending:
@@ -695,9 +785,19 @@ def cmd_week(args) -> None:
     if len(set(ids)) != 10:
         die("Ci sono nomi duplicati nella lista.")
 
+    groups = read_constraints(path, conn)
+    for group in groups:
+        if not group <= set(ids):
+            die("I vincoli citano giocatori che non sono tra i 10 di questa settimana.")
+    if groups:
+        people = load_players(conn)
+        labels = [" = ".join(people[p]["name"] for p in sorted(g)) for g in groups]
+        print("Vincoli: " + " | ".join(labels))
+        print()
+
     ratings = compute_ratings(conn)
     last = get_last_teams(conn)
-    a, b, avg_a, avg_b = pick_teams(conn, ids, ratings["elo"], last, date)
+    a, b, avg_a, avg_b = pick_teams(conn, ids, ratings["elo"], last, date, groups)
 
     now = datetime.now().isoformat(timespec="seconds")
     cur = conn.execute(
@@ -796,7 +896,7 @@ def cmd_stato(args) -> None:
     if last["score_a"] is None:
         print(" - risultato MANCANTE")
     else:
-        print(f" - Squadra A {last['score_a']} : {last['score_b']} Squadra B")
+        print(f" - Bianca {last['score_a']} : {last['score_b']} Scura")
 
     rows = conn.execute(
         "SELECT player_id, side FROM match_players WHERE match_id = ?", (last["id"],)
@@ -804,8 +904,8 @@ def cmd_stato(args) -> None:
     sides = {"A": [], "B": []}
     for r in rows:
         sides[r["side"]].append(players[r["player_id"]]["name"])
-    print("  A: " + ", ".join(sorted(sides["A"])))
-    print("  B: " + ", ".join(sorted(sides["B"])))
+    print("  Bianca: " + ", ".join(sorted(sides["A"])))
+    print("  Scura: " + ", ".join(sorted(sides["B"])))
 
     print()
     print("Classifica attuale:")
@@ -823,7 +923,7 @@ def cmd_stato(args) -> None:
     print()
     if pending:
         print(f"Prossimo passo: manca il risultato del {pending['played_on']}.")
-        print("  python3 calcetto.py week AAAA-MM-GG --result GOL_A-GOL_B")
+        print("  python3 calcetto.py week AAAA-MM-GG --result GOL_BIANCA-GOL_SCURA")
     else:
         print("Nessun risultato in sospeso: pronta la prossima settimana.")
 
@@ -879,7 +979,7 @@ def export_all(conn: sqlite3.Connection) -> None:
         )
     write(
         "partite.csv",
-        ["data", "squadra_a", "squadra_b", "gol_a", "gol_b"],
+        ["data", "squadra_bianca", "squadra_scura", "gol_bianca", "gol_scura"],
         partite,
     )
 
@@ -930,13 +1030,14 @@ def main() -> None:
 
     sp = sub.add_parser("week", help="registra il risultato precedente e genera le squadre")
     sp.add_argument("data")
-    sp.add_argument("--result", help="risultato della partita precedente, es. 6-4")
+    sp.add_argument("--result", help="risultato precedente (gol Bianca-gol Scura), es. 6-4")
     sp.add_argument("--names", help="file con i 10 nomi (default: settimane/DATA.txt)")
+    sp.add_argument("--replace", action="store_true", help="rigenera una partita già esistente")
     sp.set_defaults(func=cmd_week)
 
     sp = sub.add_parser("result", help="registra o corregge il risultato di una partita")
     sp.add_argument("data")
-    sp.add_argument("punteggio")
+    sp.add_argument("punteggio", help="gol Bianca-gol Scura, es. 6-4")
     sp.set_defaults(func=cmd_result)
 
     sp = sub.add_parser("show", help="mostra le squadre di una data")

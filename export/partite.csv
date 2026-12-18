@@ -1,2 +1,4 @@
-﻿data;squadra_a;squadra_b;gol_a;gol_b
-2026-12-04;Roberto, Jonas, Daniele, Marco, Matteo;Ernest, Paolo, Alberto, Abdo, Andrea;;
+﻿data;squadra_bianca;squadra_scura;gol_bianca;gol_scura
+2026-12-04;Roberto, Daniele, Marco, Matteo, Luigi;Ernest, Paolo, Alberto, Abdo, Andrea;32;28
+2026-12-11;Roberto, Paolo, Alberto, Daniele, Davide;Ernest, Gabriele, Domingo, Daniel, Andrea A;26;28
+2026-12-18;Roberto, Jonas, Matteo, Luigi, Domingo;Ernest, Daniele, Abdo, Gabriele, Dario;22;25

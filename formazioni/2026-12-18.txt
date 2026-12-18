@@ -1,0 +1,35 @@
+CALCETTO DEL VENERDÌ
+Venerdì 18 dicembre 2026 - ore 17:00
+====================================================
+
+Squadra Bianca - media voto 6.7
+  1. Roberto                CEN  6.1
+  2. Matteo                 DIF  9.3
+  3. Domingo                CEN  6.2
+  4. Luigi                  CEN  5.8
+  5. Jonas                  ATT  6.0
+
+Squadra Scura - media voto 6.6
+  1. Gabriele               DIF  6.2
+  2. Dario                  CEN  7.0
+  3. Ernest                 CEN  6.9
+  4. Daniele                CEN  6.1
+  5. Abdo                   ATT  6.7
+
+Equilibrio: Bianca 51% - Scura 49% (differenza 7 punti Elo)
+Ruoli: Bianca 1D/3C/1A | Scura 1D/3C/1A
+
+Porta (10 turni da 9', 2 turni a testa, nell'ordine della lista):
+   1.  0'-  9'   Bianca: Roberto            Scura: Gabriele
+   2.  9'- 18'   Bianca: Matteo             Scura: Dario
+   3. 18'- 27'   Bianca: Domingo            Scura: Ernest
+   4. 27'- 36'   Bianca: Luigi              Scura: Daniele
+   5. 36'- 45'   Bianca: Jonas              Scura: Abdo
+   6. 45'- 54'   Bianca: Roberto            Scura: Gabriele
+   7. 54'- 63'   Bianca: Matteo             Scura: Dario
+   8. 63'- 72'   Bianca: Domingo            Scura: Ernest
+   9. 72'- 81'   Bianca: Luigi              Scura: Daniele
+  10. 81'- 90'   Bianca: Jonas              Scura: Abdo
+
+
+Risultato: Bianca 22 - 25 Scura
